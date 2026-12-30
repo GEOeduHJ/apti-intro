@@ -1,0 +1,25 @@
+# 외부에 올리지 않는 자료 (캡처 원본, 결과지 PDF, 예전 버전, 내부 문서)
+/internal/
+/docs/
+/server/
+/README.md
+/CHANGELOG.md
+/public/_figma/
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+*.csv
+*.hwp
+*.hwpx
+*.zip
+
+# 컴퓨터가 만드는 파일
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+.env
