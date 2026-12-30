@@ -2,11 +2,19 @@
    설정. 박람회 운영에 필요한 값은 모두 이 파일에서 고칩니다.
    이 파일은 누구나 볼 수 있는 웹 주소에 올라갑니다. 비밀번호나 가격, 내부 메모는 적지 마세요.
    ===================================================================== */
-const APP_VERSION = 'v12.1 (2026-12-29)';
+const APP_VERSION = 'v13.1 (2026-12-30)';
 
 const SETTINGS = {
   // Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec). 비어 있으면 시험 모드라 저장되지 않습니다.
   sheetUrl: '',
+
+  // 아직 화면에 넣지 않은 상품. true면 화면에 나오고 false면 나오지 않습니다.
+  options: {
+    schoolVideo: true, // 학교: 검사 전후 영상 (영상이 나오기 전까지 구성 그림으로 보여줌)
+    academyMentoring: false, // 학원: 멘토링 (팀장 확인 대기)
+    academyDashboard: false, // 학원: 앱티핏 대시보드와 상담 가이드 (팀장 확인 대기)
+    csrProgram: false, // 기업·지자체: 사회공헌 진로 프로그램 (추후 탑재 예정)
+  },
 
   // 아무도 만지지 않을 때 처음 화면으로 돌아가는 시간(초)
   idleSeconds: 60,
@@ -14,13 +22,27 @@ const SETTINGS = {
   doneSeconds: 20,
   warnSeconds: 15,
 
-  // [박람회 전 확인] 확정본으로 바꿔 주세요. version은 server/apps-script/Code.gs의 privacyNoticeVersion과 같아야 합니다.
+  // 시트의 '행사명' 열에 적히는 이름. 다른 행사에서 쓸 때 바꿔 주세요.
+  event: '2027 대한민국교육박람회',
+
+  // [박람회 전 확인] 경영지원팀 확인 전의 임시 문구입니다. 문구를 바꾸면 version도 새로 바꾸고,
+  // server/apps-script/Code.gs의 privacyNoticeVersion을 똑같이 맞춰 주세요.
+  // org는 기관 방문객, person은 학부모에게 보이는 항목입니다. 신청서에서 받는 내용과 같아야 합니다.
   privacy: {
-    version: 'test_v5',
-    purpose: '앱티핏 제품 안내 및 도입 상담 회신',
-    items: '방문자 유형, 관심 상품, 기관명, 성함, 연락처, 이메일, 자녀 학년, 상담 방식, 규모·시기',
-    retention: '2030.01.31.까지',
-    contact: '010-0000-0000',
+    version: 'test_v6',
+    contact: '경영지원팀 privacy@aptimizer.co.kr, 070-8887-8884',
+    consult: {
+      purpose: '서비스 도입 상담, 견적 안내, 상담 이력 관리',
+      org: '방문자 유형, 기관명, 이름, 직책, 연락처, 이메일, 지역, 규모·시기, 도입 시기, 관심 상품, 화면에서 본 상품, 상담 방식, 상담 내용',
+      person: '방문자 유형, 이름, 연락처, 이메일, 자녀 학년, 지역, 관심 상품, 화면에서 본 상품, 상담 방식, 상담 내용',
+      retention: '상담 종료 또는 마지막 연락일부터 1년',
+    },
+    promo: {
+      purpose: '상품·행사 안내, 밴드 초대',
+      org: '이름, 기관명, 직책, 연락처, 이메일, 관심 상품',
+      person: '이름, 연락처, 이메일, 관심 상품',
+      retention: '동의일부터 2년 또는 철회할 때까지',
+    },
   },
 
   // [박람회 전 확인] 첫 화면 후기. 실제로 받은 후기만 넣어 주세요. 비우면([]) 후기 칸이 사라집니다.

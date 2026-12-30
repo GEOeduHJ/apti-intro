@@ -58,7 +58,16 @@ async function submit() {
     message: !o && g('org') ? '자녀 학년: ' + g('org') : '',
     consult_mode: S.mode,
     scale: S.scale,
-    marketing_consent: S.ok.news ? 'yes' : 'no',
+    // 기업·지자체는 규모 대신 시기를 물으므로 그 답을 도입 시기에도 적습니다.
+    timing: S.t == 'org' ? S.scale.replace('아직 미정', '미정') : S.timing,
+    role: S.role,
+    region: S.region,
+    viewed: S.seen.join(','),
+    event: SETTINGS.event,
+    promo_consent: S.ok.promo ? 'yes' : 'no',
+    ad_channels: Object.keys(CH)
+      .filter((k) => S.ok[k])
+      .join(','),
     consent: 'yes',
     privacy_version: SETTINGS.privacy.version,
     device_id: DEV,

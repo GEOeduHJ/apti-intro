@@ -13,7 +13,7 @@ setInterval(() => {
     return;
   }
   const d = S.v == 'done',
-    lim = d ? SETTINGS.doneSeconds : S.v == 'form' || S.v == 'agree' ? SETTINGS.formIdleSeconds : SETTINGS.idleSeconds,
+    lim = d ? SETTINGS.doneSeconds : ['form', 'form2', 'agree'].includes(S.v) ? SETTINGS.formIdleSeconds : SETTINGS.idleSeconds,
     n = Math.ceil(lim - (Date.now() - last) / 1000);
   if (n <= 0) {
     $('stay').hidden = true;
@@ -79,6 +79,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
               .map((e) => e.href || e.src)
               .concat(
                 [...READY.values()],
+                IMAGE_ROOT + PHONE_HEADER,
                 SETTINGS.partners.map((p) => 'assets/partners/' + p[0]),
                 Object.values(LEAFLETS).map((l) => 'assets/leaflets/' + l[0]),
                 ['talk.svg', 'note.svg', 'mail.svg'].map((f) => 'assets/graphics/' + f),

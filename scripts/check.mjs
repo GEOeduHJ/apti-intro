@@ -60,9 +60,13 @@ if (data) {
   const gs = join(decodeURIComponent(root), 'server/apps-script/Code.gs');
   if (existsSync(gs)) {
     const version = readFileSync(gs, 'utf8').match(/privacyNoticeVersion: '([^']+)'/)?.[1];
+    const names = [...readFileSync(gs, 'utf8').matchAll(/^  '([a-z-]+)': \{ label: '([^']+)'/gm)];
+    for (const k of Object.keys(P))
+      if (names.find((m) => m[1] === k)?.[2] !== P[k].n) errors.push(`상품 '${k}'의 이름이 Code.gs와 달라요`);
     if (version !== SETTINGS.privacy.version)
       errors.push(`개인정보 안내 버전이 달라요: 화면 ${SETTINGS.privacy.version}, 서버 ${version}`);
   }
+  for (const [k, on] of Object.entries(SETTINGS.options)) if (!on) notes.push(`config.js options에서 꺼 둔 상품: ${k}`);
   if (!SETTINGS.sheetUrl) notes.push('sheetUrl이 비어 있어 시험 모드예요. 신청이 저장되지 않아요.');
   if (/0000-0000/.test(SETTINGS.privacy.contact)) notes.push('개인정보 문의처가 임시 번호예요.');
   if (/^test/.test(SETTINGS.privacy.version)) notes.push('개인정보 안내가 시험용 버전이에요.');

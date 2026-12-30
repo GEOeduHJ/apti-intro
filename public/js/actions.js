@@ -38,6 +38,7 @@ function draw() {
   $('cv').classList.toggle('still', S.v == shown && !['wait', 'sending'].includes(S.v));
   shown = S.v;
   $('cv').innerHTML = V[S.v]();
+  phoneStart();
   if (S.v == 'wait' && REVIEWS.length) {
     let i = 0;
     rv = setInterval(() => {
@@ -79,6 +80,8 @@ const ACT = {
     S.im = 0;
     draw();
   },
+  // 휴대폰 화면을 만질 때는 크게 보기가 눌리지 않게 합니다.
+  hold() {},
   zoom() {
     S.zoom = !S.zoom;
     draw();
@@ -88,7 +91,7 @@ const ACT = {
     S.im = ((S.im % n) + +d + n) % n;
     draw();
   },
-  gal: () => go('gal', { p: S.p || (S.t ? T[S.t].s[0] : 'school-teacher'), e: 0 }),
+  gal: () => go('gal', { p: S.p || (S.t ? T[S.t].s[0] : 'aptifit'), e: 0 }),
   gp(k) {
     S.p = k;
     S.e = 0;
@@ -107,9 +110,10 @@ const ACT = {
       i = l.indexOf(k);
     i < 0 ? l.push(k) : l.splice(i, 1);
     S.pick = l;
+    S.err = '';
     draw();
   },
-  toagree() {
+  tomore() {
     const f = S.f,
       b = (k) => !(f[k] || '').trim();
     S.err =
@@ -125,28 +129,40 @@ const ACT = {
                 ? '연락처를 확인해 주세요.'
                 : !b('mail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.mail.trim())
                   ? '이메일 주소를 확인해 주세요.'
-                  : !picks().length
-                    ? '관심 있는 상품을 골라 주세요.'
-                    : '';
+                  : '';
+    S.err ? draw() : go('form2');
+  },
+  toagree() {
+    S.err = picks().length ? '' : '관심 있는 상품을 골라 주세요.';
     S.err ? draw() : go('agree');
   },
   ok(k) {
     S.ok[k] = !S.ok[k];
+    // 홍보용 이용에 동의하지 않으면 광고도 보낼 수 없으므로 함께 끕니다. 대신 켜 주지는 않습니다.
+    if (k == 'promo' && !S.ok.promo) for (const c in CH) S.ok[c] = false;
     S.err = '';
     draw();
   },
   send() {
+    const ch = Object.keys(CH).filter((k) => S.ok[k]),
+      no = ch.find((k) => !(S.f[CH[k][1]] || '').trim());
     S.err = !S.ok.must
-      ? '개인정보 수집·이용 동의가 필요해요.'
+      ? '상담을 위한 개인정보 수집·이용 동의가 필요해요.'
       : !S.ok.adult
         ? '성인만 상담을 신청할 수 있어요.'
-        : S.ok.news && !(S.f.mail || '').trim()
-          ? '뉴스레터를 받으시려면 앞 화면에서 이메일을 입력해 주세요.'
-          : '';
+        : ch.length && !S.ok.promo
+          ? '광고성 정보를 받으시려면 상품·행사 안내를 위한 개인정보 이용에도 동의해 주세요.'
+          : no
+            ? `${CH[no][0]}${no == 'kakao' ? '으' : ''}로 받으시려면 앞으로 돌아가 ${CH[no][1] == 'mail' ? '이메일 주소를' : '연락처를'} 입력해 주세요.`
+            : '';
     S.err ? draw() : submit();
   },
-  fscale(x) {
-    S.scale = S.scale == x ? '' : x;
+  // 하나만 고르는 보기. 다시 누르면 취소됩니다.
+  one(x) {
+    const i = x.indexOf(':'),
+      k = x.slice(0, i),
+      v = x.slice(i + 1);
+    S[k] = S[k] == v ? '' : v;
     draw();
   },
 };

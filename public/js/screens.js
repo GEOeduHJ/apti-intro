@@ -11,7 +11,10 @@ const fresh = (t) => ({
   seen: [],
   scale: '',
   mode: '',
-  pick: null,
+  pick: [],
+  role: '',
+  region: '',
+  timing: '',
   f: {},
   ok: {},
   err: '',
@@ -22,7 +25,7 @@ const B = (a, h, c = '', v = '') => `<button class="${c}" data-a="${a}" data-x="
 const isO = () => T[S.t].o,
   stu = () => S.t == 'student';
 /* 진행 막대: 유형 고르기부터 마무리까지 어디쯤인지 */
-const LAST = { end: 80, when: 85, form: 90, agree: 95, leaf: 100 };
+const LAST = { end: 80, when: 85, form: 88, form2: 92, agree: 96, leaf: 100 };
 const step = () => LAST[S.v] || (S.t ? 8 + ((S.i + 1) / (FL[S.t].order.length + 1)) * 72 : 8);
 const head = (o = {}) =>
   `<div class="head"><button class="bk" data-a="back" aria-label="이전">${ic('arrow-left', 26, 2.2)}</button><button class="lg" data-a="reset" aria-label="첫 화면으로"><img src="assets/brand/logo.png" alt="앱티핏"></button>${S.t ? `<span class="me">${T[S.t].n}</span>` : ''}<span class="sp"></span>${o.no ? '' : `${S.v == 'gal' ? '' : B('gal', '전체 예시', 'hb')}${S.t && !stu() ? B('consult', '상담 신청', 'hb p') : ''}`}</div><div class="pg"><i style="width:${step()}%"></i></div>`;
@@ -74,23 +77,33 @@ const tabs = (p) => {
   return `<div class="tabs">${l.map((x, i) => `<button data-a="ex" data-x="${i}" aria-pressed="${x == k}">${EXAMPLES[x].name}</button>`).join('')}</div>`;
 };
 const view = (p) => {
-  const { k, g, n } = now(p);
-  return `<div class="pv ${g.length ? '' : 'ar'} ${S.zoom ? 'zm' : ''}" ${g.length ? 'data-a="zoom"' : ''} ${g.length > 1 ? 'data-swipe' : ''}>${img(k, n)}${S.zoom ? '<span class="zh">작게 보기</span>' : ''}${g.length > 1 ? `<button class="nx l" data-a="im" data-x="-1" aria-label="이전 이미지">${ic('chevron-left', 32, 2.2)}</button><button class="nx r" data-a="im" data-x="1" aria-label="다음 이미지">${ic('chevron-right', 32, 2.2)}</button>` : ''}</div>`;
+  const { k, g, n } = now(p),
+    ph = g.length && g[n][2] == 'phone';
+  return `<div class="pv ${g.length ? '' : 'ar'} ${S.zoom ? 'zm' : ''} ${ph ? 'fn' : ''}" ${g.length ? 'data-a="zoom"' : ''} ${g.length > 1 ? 'data-swipe' : ''}>${ph ? phone(READY.get(g[n][0]), g[n][1]) : img(k, n)}${S.zoom ? '<span class="zh">작게 보기</span>' : ''}${g.length > 1 ? `<button class="nx l" data-a="im" data-x="-1" aria-label="이전 이미지">${ic('chevron-left', 32, 2.2)}</button><button class="nx r" data-a="im" data-x="1" aria-label="다음 이미지">${ic('chevron-right', 32, 2.2)}</button>` : ''}</div>`;
 };
 const cap = (p) => {
   const { k, g, n } = now(p);
-  return `<p class="cp"><b>${g.length ? g[n][1] : EXAMPLES[k].images[0][1]}</b><span>${g.length > 1 ? `<span class="ct">${n + 1} / ${g.length}</span>` : g.length ? '' : '이해를 돕는 그림'}${g.length ? '<button class="zb" data-a="zoom">크게 보기</button>' : ''}</span></p>`;
+  return `<p class="cp"><span class="cx">${EXAMPLES[k].t ? `<b>${EXAMPLES[k].t}</b>` : ''}<span>${g.length ? g[n][1] : EXAMPLES[k].images[0][1]}</span></span><span>${g.length > 1 ? `<span class="ct">${n + 1} / ${g.length}</span>` : g.length ? '' : '이해를 돕는 그림'}${g.length ? '<button class="zb" data-a="zoom">크게 보기</button>' : ''}</span></p>`;
 };
 const left = () => T[S.t].s.filter((k) => !S.seen.includes(k));
 /* 상품 카드: 위에는 실제 화면, 아래에는 궁금한 점과 상품 이름 */
 const PHOTO = ['mentor', 'campus', 'lecture'];
-const thumb = (k) => `<span class="th ${PHOTO.includes(k) ? 'ph' : has(k) ? '' : 'dr'}"><span>${img(k)}</span></span>`;
+const cover = (p) => P[p].cover && READY.get(P[p].cover);
+const face = (p) => (cover(p) ? `<img decoding="sync" src="${cover(p)}" alt="">` : img(P[p].x[0]));
+const drawn = (p) => !cover(p) && !has(P[p].x[0]);
+const thumb = (p) =>
+  `<span class="th ${drawn(p) ? 'dr' : !cover(p) && PHOTO.includes(P[p].x[0]) ? 'ph' : ''}"><span>${face(p)}</span></span>`;
 const goods = (k, i) =>
-  `<button class="gd" data-a="svc" data-x="${k}">${thumb(P[k].x[0])}<span class="ln">${P[k].q}</span><strong>${i ? `<i>${i}</i>` : ''}${P[k].n}</strong><span class="ds">${P[k].c[0]}</span></button>`;
+  `<button class="gd" data-a="svc" data-x="${k}">${thumb(k)}<span class="ln">${P[k].q}</span><strong>${i ? `<i>${i}</i>` : ''}${P[k].n}</strong><span class="ds">${P[k].c[0]}</span></button>`;
 const allGoods = () =>
-  `<button class="gd all" data-a="gal"><span class="th mix"><span>${img('kidsTrip')}</span><span>${img('talk')}</span><span>${img('rank')}</span></span><span class="ln">다른 상품도 궁금하다면</span><strong>전체 상품 예시 보기</strong><span class="ds">상품 ${Object.keys(P).length}가지의 화면을 모았어요</span></button>`;
+  `<button class="gd all" data-a="gal"><span class="th mix"><span>${img('kidsTrip')}</span><span>${img('runCare')}</span><span>${face('aptifit')}</span></span><span class="ln">다른 상품도 궁금하다면</span><strong>전체 상품 예시 보기</strong><span class="ds">상품 ${Object.keys(P).length}가지의 화면을 모았어요</span></button>`;
 const pick2 = (a, x, art, h, d, btn, p) =>
   `<button class="ch ${p ? 'on' : ''}" data-a="${a}" data-x="${x}"><span class="ar2">${art}</span><strong>${h}</strong><span class="ds">${d}</span>${btn ? `<span class="fb">${btn}</span>` : ''}</button>`;
+/* 눌러서 고르는 보기 */
+const chip = (a, x, h, on) =>
+  `<button data-a="${a}" data-x="${x}" aria-pressed="${!!on}">${on ? ic('check', 20, 2.6) : ''}${h}</button>`;
+const chips = (l, k, list, c = '') =>
+  `<div class="w2"><label>${l}</label><div class="chips ${c}">${list.map((x) => chip('one', `${k}:${x}`, x, S[k] == x)).join('')}</div></div>`;
 const gfx = (f) => `<img class="gx" src="assets/graphics/${f}" alt="">`;
 const covers = () =>
   `<span class="cvs">${T[S.t].leaf.map((k) => `<img src="assets/leaflets/${LEAFLETS[k][0]}" alt="">`).join('')}</span>`;
@@ -111,16 +124,16 @@ const V = {
     `<div class="sc glow">${head()}${isO() ? ttl('무엇이', '필요하세요?') : ttl('무엇이', '궁금하세요?')}<div class="gds">${T[S.t].s.map((k, i) => goods(k, i + 1)).join('')}</div></div>`,
   svc: () => {
     const p = P[S.p],
-      k = p.x[0],
       [a, b] = p.h.split('\n');
-    return `<div class="sc glow">${head()}<div class="st"><div><span class="tag">${p.n}</span><h2>${a}\n<em>${b}</em></h2><ul>${p.c.map((x) => `<li>${ic('check', 24, 2.6)}${x}</li>`).join('')}</ul></div><div class="vis"><div class="shot ${has(k) ? '' : 'dr'}">${img(k)}</div></div></div>${bar(`<p><b>${p.x.length}가지 예시</b>로 자세히 보여드려요</p>`, go1('next', peek() == 'exs' ? '화면 예시 보기' : '다음'))}</div>`;
+    return `<div class="sc glow">${head()}<div class="st"><div><span class="tag">${p.n}</span><h2>${a}\n<em>${b}</em></h2><ul>${p.c.map((x) => `<li>${ic('check', 24, 2.6)}${x}</li>`).join('')}</ul></div><div class="vis"><div class="shot ${drawn(S.p) ? 'dr' : ''}">${face(S.p)}</div></div></div>${bar(`<p><b>${p.x.length}가지 예시</b>로 자세히 보여드려요</p>`, go1('next', peek() == 'exs' ? '화면 예시 보기' : '다음'))}</div>`;
   },
   exs: () =>
     `<div class="sc pale">${head()}${ttl(P[S.p].n, '예시')}<div class="ex">${tabs(S.p)}${view(S.p)}</div>${bar(cap(S.p), go1('next', '다음'))}</div>`,
   gal: () =>
     `<div class="sc pale">${head()}<div class="gal"><div class="rail">${[
-      ['기관 상품', (k) => !['etc-b2c', 'kids'].includes(k)],
-      ['개인 상품', (k) => ['etc-b2c', 'kids'].includes(k)],
+      ['공통 상품', (k) => k == 'aptifit'],
+      ['기관 상품', (k) => !['aptifit', 'kids'].includes(k)],
+      ['개인 상품', (k) => k == 'kids'],
     ]
       .map(
         (g) =>
@@ -157,26 +170,19 @@ const V = {
     const o = isO(),
       f = (k, l, ph, t = 'text') =>
         `<label for="f_${k}">${l}<input id="f_${k}" data-f="${k}" type="${t}" placeholder="${ph}" maxlength="${{ org: 100, name: 60, phone: 30, mail: 160 }[k]}" value="${esc(S.f[k] || '')}" autocomplete="off"></label>`;
-    return `<div class="sc w">${head({ no: 1 })}${ttl('연락처만', '남겨 주세요')}<div class="fm">${o ? f('org', '기관명', '예: 한빛고등학교') : f('org', '자녀 학년 (선택)', '예: 고1')}${f('name', '성함', '이름')}${f('phone', '연락처', '010-0000-0000', 'tel')}${f('mail', S.mode == 'material' ? '이메일' : '이메일 (선택)', 'name@example.com', 'email')}<div class="w2"><label>관심 있는 상품</label><div class="chips">${[...new Set([...T[S.t].s, 'kids'])].map((k) => `<button data-a="pick" data-x="${k}" aria-pressed="${picks().includes(k)}">${picks().includes(k) ? ic('check', 20, 2.6) : ''}${P[k].n}</button>`).join('')}</div></div>${T[S.t].ask ? `<div class="w2"><label>${T[S.t].ask[2]}${S.scale ? ' <em>고르신 답을 담아 두었어요</em>' : ' (선택)'}</label><div class="chips">${T[S.t].ask[1].map((x) => `<button data-a="fscale" data-x="${x}" aria-pressed="${x == S.scale}">${x == S.scale ? ic('check', 20, 2.6) : ''}${x}</button>`).join('')}</div></div>` : ''}</div><p class="er" role="alert" id="er">${S.err}</p>${bar('<p>다음 화면에서 동의 내용을 확인해요</p>', go1('toagree', '다음'))}</div>`;
+    return `<div class="sc w">${head({ no: 1 })}${ttl('연락처를', '남겨 주세요')}<div class="fm">${o ? f('org', '기관명', '예: 한빛고등학교') : f('org', '자녀 학년 (선택)', '예: 고1')}${f('name', '성함', '이름')}${f('phone', '연락처', '010-0000-0000', 'tel')}${f('mail', S.mode == 'material' ? '이메일' : '이메일 (선택)', 'name@example.com', 'email')}${o ? chips('직책 (선택)', 'role', ROLES) : ''}</div><p class="er" role="alert" id="er">${S.err}</p>${bar('<p>다음 화면은 눌러서 고르기만 하면 돼요</p>', go1('tomore', '다음'))}</div>`;
+  },
+  form2: () => {
+    const q = T[S.t].ask;
+    return `<div class="sc w">${head({ no: 1 })}${ttl('딱 맞게 준비하도록', '알려 주세요')}<div class="fm">${`<div class="w2"><label>관심 있는 상품</label><div class="chips">${[...new Set([...T[S.t].s, 'kids'])].map((k) => chip('pick', k, P[k].n, picks().includes(k))).join('')}</div></div>`}${chips('지역 (선택)', 'region', REGIONS, 'sq')}${q ? chips(S.scale ? `${q[2]} <em>고르신 답을 담아 두었어요</em>` : `${q[2]} (선택)`, 'scale', q[1]) : ''}${isO() && S.t != 'org' ? chips('도입 시기 (선택)', 'timing', TIMINGS) : ''}</div><p class="er" role="alert" id="er">${S.err}</p>${bar('<p>다음 화면에서 동의 내용을 확인해요</p>', go1('toagree', '다음'))}</div>`;
   },
   agree: () => {
     const PV = SETTINGS.privacy,
+      who = isO() ? 'org' : 'person',
       c = (k, h, d) =>
-        `<button data-a="ok" data-x="${k}" role="checkbox" aria-checked="${!!S.ok[k]}"><i>${ic('check', 24, 2.8)}</i><span>${h}<span>${d}</span></span></button>`;
-    return `<div class="sc w">${head({ no: 1 })}${ttl('마지막으로', '확인해 주세요')}<div class="sm">${[
-      ['상담 방식', MD[S.mode]],
-      [
-        '관심 상품',
-        picks()
-          .map((k) => P[k].n)
-          .join(', '),
-      ],
-      ...(S.scale ? [[T[S.t].ask[2], S.scale]] : []),
-    ]
-      .map((x) => `<div><span>${x[0]}</span>${x[1]}</div>`)
-      .join(
-        '',
-      )}</div><div class="ag">${c('must', '[필수] 개인정보 수집·이용에 동의해요', `목적: ${PV.purpose}<br>항목: ${PV.items}<br>보관: ${PV.retention} · 문의: ${PV.contact}<br>동의하지 않을 수 있지만, 그 경우 상담 신청을 받을 수 없어요.`)}${c('adult', '[필수] 성인이에요', '학생에게는 연락처를 받지 않아요.')}${c('news', '[선택] 뉴스레터 등 광고성 정보를 이메일로 받을게요', '동의하지 않아도 상담을 받을 수 있고, 언제든 수신을 거부할 수 있어요.')}</div><p class="er" role="alert">${S.err}</p>${bar('<p>직원이 확인하고 안내해 드려요</p>', go1('send', '신청하기'))}</div>`;
+        `<button data-a="ok" data-x="${k}" role="checkbox" aria-checked="${!!S.ok[k]}"><i>${ic('check', 24, 2.8)}</i><span>${h}<span>${d}</span></span></button>`,
+      dl = (x) => `목적: ${x.purpose}<br>항목: ${x[who]}<br><b>보관: ${x.retention}</b>`;
+    return `<div class="sc w">${head({ no: 1 })}${ttl('마지막으로', '확인해 주세요')}<p class="sum">${[MD[S.mode], picks().map((k) => P[k].n).join(', '), ...(S.scale ? [`${T[S.t].ask[2]} ${S.scale}`] : [])].map((x) => `<span>${x}</span>`).join('')}</p><div class="ag"><section><h3>꼭 필요한 동의</h3>${c('must', '[필수] 상담을 위한 개인정보 수집·이용', `${dl(PV.consult)}<br>동의하지 않을 수 있지만, 그 경우 상담을 신청할 수 없어요.`)}${c('adult', '[필수] 성인이에요', '학생에게는 연락처를 받지 않아요.')}</section><section><h3>선택 동의 <span>동의하지 않아도 상담을 신청할 수 있어요</span></h3>${c('promo', '[선택] 상품·행사 안내를 위한 개인정보 수집·이용', dl(PV.promo))}<div class="ads"><strong>[선택] 광고성 정보 수신</strong><p>받아 보실 방법을 골라 주세요. 언제든 철회할 수 있어요.</p><div class="chips">${Object.entries(CH).map(([k, x]) => chip('ok', k, x[0], S.ok[k])).join('')}</div></div></section></div><p class="ask1">개인정보 문의·동의 철회: ${PV.contact}</p><p class="er" role="alert">${S.err}</p>${bar('<p>직원이 확인하고 안내해 드려요</p>', go1('send', '신청하기'))}</div>`;
   },
   sending: () =>
     `<div class="sc b"><div class="mid"><div class="spin"></div><h2>신청을 <b>보내고 있어요</b></h2></div></div>`,
@@ -189,7 +195,9 @@ const V = {
   leaf: () =>
     `<div class="sc pale">${head({ no: 1 })}<div class="mid lf"><div class="lr"><div class="lvs">${T[S.t].leaf.map((k) => `<img src="assets/leaflets/${LEAFLETS[k][0]}" alt="${LEAFLETS[k][1]} 리플렛 표지">`).join('')}</div><div><h2>직원에게 이 화면을\n<mark>보여주세요</mark></h2><p>${T[S.t].n}용 리플렛을 드릴게요.${S.scale ? `<br>${T[S.t].ask[2]}: ${S.scale}` : ''}</p>${B('reset', '처음으로', 'pill')}</div></div></div></div>`,
 };
+/* 광고를 받을 방법: [이름, 필요한 연락처] */
+const CH = { sms: ['문자', 'phone'], kakao: ['카카오톡', 'phone'], email: ['이메일', 'mail'] };
 const MD = { now: '지금 상담', later: '나중에 연락', material: '자료만 받기' };
 const UNI = SETTINGS.partners.map(([f, n]) => `<img src="assets/partners/${f}" alt="${esc(n)}">`).join('');
 const REVIEWS = SETTINGS.reviews;
-const picks = () => S.pick || S.seen;
+const picks = () => S.pick;

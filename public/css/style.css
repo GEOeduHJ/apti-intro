@@ -918,6 +918,9 @@ mark {
   height: 100%;
   width: auto;
 }
+.pv > svg {
+  max-width: 100%;
+}
 .pv .nx svg {
   height: 32px;
 }
@@ -956,7 +959,23 @@ mark {
   color: var(--ink);
   font-weight: 600;
 }
-.cp > span {
+.cp .cx {
+  display: block;
+  flex: 1;
+  white-space: normal;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.cp .cx b {
+  display: block;
+  font-size: 20px;
+}
+.cp .cx > :only-child {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+}
+.cp > span:not(.cx) {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -996,6 +1015,220 @@ mark {
   border-radius: 0;
 }
 
+/* 휴대폰 화면. --w는 휴대폰 화면의 가로 크기 */
+.pv.fn {
+  --w: 330px;
+  --u: calc(var(--w) / 390);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 56px;
+  align-items: center;
+  padding: 0 130px;
+  background: linear-gradient(105deg, #f4f7ff, #e3eeff);
+}
+.gal .pv.fn {
+  gap: 28px;
+  padding: 0 92px;
+}
+.fs h3 {
+  margin: 0 0 24px;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  white-space: pre-line;
+}
+.gal .fs h3 {
+  font-size: 29px;
+}
+.fs h3 b {
+  font-weight: 700;
+}
+.fs ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fs li {
+  padding: 10px 0 10px 20px;
+  border-left: 3px solid #cfdef8;
+  color: var(--sub);
+  transition: color 0.3s;
+}
+.fs li b {
+  display: block;
+  font-size: 21px;
+  font-weight: 600;
+}
+.fs li span {
+  font-size: 18px;
+}
+.fs li.on {
+  border-color: var(--blue);
+  color: var(--ink);
+}
+.fs li.on b {
+  color: #0062d9;
+}
+.phone {
+  align-self: end;
+  width: calc(var(--w) + 20px);
+  margin-top: 28px;
+  padding: 10px 10px 0;
+  height: calc(100% - 28px);
+  background: #15171d;
+  border-radius: 54px 54px 0 0;
+  box-shadow:
+    0 0 0 2px #3a3e4a,
+    0 20px 50px #0a2c7a40;
+}
+.sc2 {
+  position: relative;
+  width: var(--w);
+  height: 100%;
+  border-radius: 45px 45px 0 0;
+  overflow: hidden;
+  background: #fff;
+  color: #111;
+}
+.phone .sb {
+  position: relative;
+  height: calc(50 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(6 * var(--u)) calc(30 * var(--u)) 0;
+  font-size: calc(16 * var(--u));
+  font-weight: 700;
+}
+.phone .sb::before {
+  content: '';
+  position: absolute;
+  top: calc(11 * var(--u));
+  left: calc(50% - 59 * var(--u));
+  width: calc(118 * var(--u));
+  height: calc(33 * var(--u));
+  border-radius: 20px;
+  background: #000;
+}
+.phone .sb::after {
+  content: '';
+  width: calc(25 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 4px;
+  background: #111;
+}
+.phone .ur {
+  height: calc(44 * var(--u));
+  padding: calc(3 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u));
+}
+.phone .ur span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 20px;
+  background: #eceef2;
+  color: #444a57;
+  font-size: calc(14 * var(--u));
+}
+.vw {
+  position: absolute;
+  inset: calc(94 * var(--u)) 0 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  outline-offset: -4px;
+}
+.vw::-webkit-scrollbar {
+  display: none;
+}
+.vw .in {
+  position: relative;
+}
+.pv .phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+}
+.phone .hd {
+  position: absolute;
+  top: calc(94 * var(--u));
+  left: 0;
+  pointer-events: none;
+}
+.phone .tp {
+  position: absolute;
+  left: 4.1%;
+  top: 26.02%;
+  width: 91.8%;
+  height: 1.716%;
+  border-radius: 7px;
+  background: #002e66;
+  opacity: 0;
+  pointer-events: none;
+}
+.phone .fg {
+  position: absolute;
+  left: 62%;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  margin: -21px;
+  border-radius: 50%;
+  border: 2px solid #ffffffb3;
+  background: #0b1a3a4d;
+  box-shadow: 0 2px 8px #0003;
+  opacity: 0;
+  pointer-events: none;
+}
+.phone .hm {
+  display: none;
+}
+/* 크게 보기: 휴대폰 전체가 보입니다 */
+.pv.zm.fn {
+  --w: 344px;
+  padding: 0 150px;
+  gap: 80px;
+}
+.pv.zm.fn .fs h3 {
+  font-size: 46px;
+}
+.pv.zm.fn .fs li b {
+  font-size: 26px;
+}
+.pv.zm.fn .fs li span {
+  font-size: 21px;
+}
+.pv.zm.fn .phone {
+  align-self: center;
+  margin: 0;
+  padding: 10px;
+  height: calc(844 * var(--u) + 20px);
+  border-radius: 58px;
+}
+.pv.zm.fn .sc2 {
+  border-radius: 48px;
+}
+.pv.zm.fn .hm {
+  display: block;
+  position: absolute;
+  bottom: 7px;
+  left: calc(50% - 58px);
+  width: 116px;
+  height: 5px;
+  border-radius: 4px;
+  background: #111;
+  pointer-events: none;
+}
+.fn .zh {
+  right: auto;
+  left: 18px;
+}
+
 /* 전체 예시 */
 .gal {
   flex: 1;
@@ -1032,13 +1265,20 @@ mark {
   color: #0062d9;
   font-weight: 700;
 }
+.gal .tabs {
+  gap: 6px;
+}
+.gal .tabs button {
+  padding: 0 16px;
+  font-size: 18px;
+}
 .gal .ex {
   padding: 22px 32px 22px;
 }
 .gal .cp {
   flex: none;
-  min-height: 48px;
-  margin-top: 14px !important;
+  min-height: 56px;
+  margin-top: 12px !important;
 }
 
 /* 규모·시기 질문: 앱티핏 검사 문항처럼 */
@@ -1214,6 +1454,14 @@ mark {
 .fm .w2 {
   grid-column: 1/-1;
 }
+.chips.sq button {
+  width: 82px;
+  justify-content: center;
+  padding: 0;
+}
+.chips.sq svg {
+  display: none;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1239,50 +1487,77 @@ mark {
   color: #0062d9;
   font-weight: 600;
 }
-.sm {
-  display: flex;
-  width: 100%;
-  max-width: 1068px;
-  margin: 18px auto 0;
-  border-top: 1px solid #a9b4c8;
-  border-bottom: 1px solid #a9b4c8;
-  padding: 12px 0;
-}
-.sm div {
-  padding: 0 24px;
-  font-size: 20px;
-  font-weight: 600;
-}
-.sm div + div {
-  border-left: 1px solid var(--line);
-}
-.sm div:nth-child(2) {
-  flex: 1;
-}
-.sm span {
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--sub);
-}
 .ag {
   flex: 1;
   width: 100%;
   max-width: 1068px;
-  margin: 14px auto 0;
+  margin: 16px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.ag section {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.ag button {
+.ag h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+}
+.ag h3 span {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--sub);
+  margin-left: 6px;
+}
+.ads {
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #cfe2ff;
+  padding: 14px 22px 16px;
+}
+.ads strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+.ads p {
+  font-size: 16px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.ask1 {
+  text-align: center;
+  font-size: 16px;
+  color: var(--sub);
+  margin-top: 12px;
+}
+.sum {
+  width: 100%;
+  max-width: 1068px;
+  margin: 10px auto 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 500;
+  color: #374151;
+}
+.sum span + span::before {
+  content: '·';
+  margin: 0 10px;
+  color: #a9b4c8;
+}
+.ag section > button {
   border-radius: 14px;
   background: #fff;
   border: 1px solid #cfe2ff;
   padding: 14px 22px;
   display: grid;
   grid-template-columns: 34px 1fr;
+  align-content: start;
   gap: 16px;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
 }
 .ag i {
@@ -1308,8 +1583,12 @@ mark {
   font-size: 17px;
   font-weight: 400;
   color: var(--sub);
-  margin-top: 4px;
+  margin-top: 6px;
   line-height: 1.5;
+}
+.ag span span b {
+  font-weight: 600;
+  color: var(--ink);
 }
 .er {
   color: #d22030;
